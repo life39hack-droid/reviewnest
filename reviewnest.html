@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ReviewNest — Amazon Affiliate Blog Platform</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f4f0;
+    --bg-tertiary: #eeece7;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6a66;
+    --text-tertiary: #a09f9a;
+    --border-light: rgba(0,0,0,0.10);
+    --border-medium: rgba(0,0,0,0.18);
+    --border-strong: rgba(0,0,0,0.28);
+    --accent: #E07B39;
+    --accent-dark: #C96A2A;
+    --accent-light: #FFF3E8;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.07);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1c;
+      --bg-secondary: #272725;
+      --bg-tertiary: #161614;
+      --text-primary: #f0efe9;
+      --text-secondary: #9e9d98;
+      --text-tertiary: #65635f;
+      --border-light: rgba(255,255,255,0.08);
+      --border-medium: rgba(255,255,255,0.14);
+      --border-strong: rgba(255,255,255,0.22);
+      --accent-light: #2e1f0f;
+    }
+  }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ===== TOP NAV ===== */
+  .topbar {
+    background: var(--bg-primary);
+    border-bottom: 0.5px solid var(--border-light);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 54px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logo {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+    flex-shrink: 0;
+    font-family: 'Georgia', serif;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    padding: 7px 14px;
+    font-size: 13px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+    white-space: nowrap;
+    font-family: 'Georgia', serif;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
+  .tab.active { background: var(--bg-secondary); color: var(--text-primary); font-weight: 600; }
+
+  .tab-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-family: sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* ===== PANELS ===== */
+  .panel { display: none; padding: 1.75rem 1.5rem; max-width: 980px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ===== DASHBOARD ===== */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .metric-card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .metric-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.6px; font-family: sans-serif; }
+  .metric-value { font-size: 24px; font-weight: 700; line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; font-family: sans-serif; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: sans-serif;
+  }
+
+  .post-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .post-item {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .post-item:hover { border-color: var(--border-medium); box-shadow: var(--shadow-md); }
+
+  .post-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .post-info { flex: 1; min-width: 0; }
+  .post-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .post-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-family: sans-serif;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: sans-serif;
+    letter-spacing: 0.2px;
+  }
+  .badge-published { background: #d4f0d4; color: #2a6b2a; }
+  .badge-draft { background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border-light); }
+  .badge-amazon { background: var(--accent-light); color: var(--accent-dark); }
+
+  .post-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .icon-btn {
+    background: none;
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-md);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 15px;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-medium); }
+
+  /* ===== EDITOR ===== */
+  .editor-layout {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .editor-main {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 14px;
+    border-bottom: 0.5px solid var(--border-light);
+    flex-wrap: wrap;
+    background: var(--bg-secondary);
+  }
+
+  .tb-btn {
+    background: none;
+    border: none;
+    padding: 5px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+    font-weight: 600;
+    font-family: sans-serif;
+  }
+  .tb-btn:hover { background: var(--bg-primary); color: var(--text-primary); }
+  .tb-sep { width: 0.5px; height: 20px; background: var(--border-light); margin: 0 4px; flex-shrink: 0; }
+
+  .tb-btn.amazon-btn {
+    background: var(--accent);
+    color: white;
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    font-size: 12px;
+    margin-left: 4px;
+  }
+  .tb-btn.amazon-btn:hover { background: var(--accent-dark); }
+
+  #post-title-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 22px;
+    font-weight: 700;
+    padding: 1.25rem 1.5rem 0.5rem;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: 'Georgia', serif;
+  }
+  #post-title-input::placeholder { color: var(--text-tertiary); }
+
+  #editor-body {
+    width: 100%;
+    min-height: 400px;
+    border: none;
+    outline: none;
+    padding: 0.75rem 1.5rem 1.75rem;
+    font-size: 15px;
+    line-height: 1.8;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: 'Georgia', serif;
+    resize: vertical;
+  }
+  #editor-body::placeholder { color: var(--text-tertiary); }
+
+  /* ===== SIDEBAR ===== */
+  .editor-sidebar { display: flex; flex-direction: column; gap: 12px; }
+
+  .sidebar-card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .sidebar-card h3 { font-size: 12px; font-weight: 600; color: var(--text-tertiary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.7px; font-family: sans-serif; }
+
+  .form-group { margin-bottom: 10px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-family: sans-serif; }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 0.5px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 9px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: sans-serif;
+    letter-spacing: 0.2px;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 9px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 0.5px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: all 0.15s;
+    font-family: sans-serif;
+  }
+  .btn-secondary:hover { border-color: var(--border-strong); background: var(--bg-tertiary); }
+
+  /* ===== AFFILIATE MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg-primary);
+    border-radius: var(--radius-xl);
+    border: 0.5px solid var(--border-medium);
+    padding: 1.75rem;
+    width: 500px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; font-family: 'Georgia', serif; }
+  .modal .modal-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 1.25rem; font-family: sans-serif; }
+
+  .modal-actions { display: flex; gap: 8px; margin-top: 1.25rem; }
+  .modal-actions .btn-primary { flex: 1; }
+  .modal-actions .btn-cancel {
+    flex: 1;
+    padding: 9px;
+    background: none;
+    border: 0.5px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-family: sans-serif;
+  }
+  .modal-actions .btn-cancel:hover { background: var(--bg-secondary); }
+
+  .affiliate-preview {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    word-break: break-all;
+    line-height: 1.6;
+    border: 0.5px solid var(--border-light);
+  }
+  .affiliate-preview .hl { color: var(--accent); font-weight: 700; }
+
+  /* ===== PREVIEW ===== */
+  .preview-wrap { max-width: 720px; }
+
+  .preview-post {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    padding: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .preview-post h1 { font-size: 28px; font-weight: 700; margin-bottom: 0.5rem; line-height: 1.3; font-family: 'Georgia', serif; }
+
+  .preview-meta {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 0.5px solid var(--border-light);
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-family: sans-serif;
+  }
+
+  .preview-body {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    font-family: 'Georgia', serif;
+  }
+
+  .buy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: white;
+    padding: 11px 22px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 1rem 0;
+    transition: background 0.15s;
+    font-family: sans-serif;
+  }
+  .buy-btn:hover { background: var(--accent-dark); }
+
+  .rating-stars { color: var(--accent); letter-spacing: 1px; font-size: 16px; }
+
+  .disclosure {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 0.5px solid var(--border-light);
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-family: sans-serif;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ===== SETTINGS ===== */
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .settings-section {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .settings-section h3 { font-size: 14px; font-weight: 700; margin-bottom: 1rem; font-family: 'Georgia', serif; }
+
+  .tip-box {
+    background: var(--accent-light);
+    border: 0.5px solid rgba(224, 123, 57, 0.3);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #7A4020;
+    margin-bottom: 1.25rem;
+    line-height: 1.65;
+    font-family: sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    .tip-box { color: #f0a070; }
+  }
+  .tip-box strong { color: var(--accent); }
+
+  .strategy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 0.5rem; }
+  .strategy-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    font-family: sans-serif;
+  }
+  .strategy-card .stitle { font-weight: 600; margin-bottom: 6px; font-size: 13px; }
+  .strategy-card p { color: var(--text-secondary); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    padding: 10px 18px;
+    border-radius: var(--radius-lg);
+    font-size: 13px;
+    font-family: sans-serif;
+    font-weight: 500;
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    box-shadow: var(--shadow-md);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 720px) {
+    .editor-layout { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .strategy-grid { grid-template-columns: 1fr; }
+    .nav-tabs { overflow-x: auto; }
+    .tab { font-size: 12px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topbar">
+  <div class="logo">Review<span>Nest</span></div>
+  <div class="nav-tabs">
+    <button class="tab active" onclick="showPanel('dashboard', this)">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </button>
+    <button class="tab" onclick="showPanel('editor', this)">
+      <i class="ti ti-edit"></i> Write <span class="tab-badge">New</span>
+    </button>
+    <button class="tab" onclick="showPanel('posts', this)">
+      <i class="ti ti-article"></i> Posts
+    </button>
+    <button class="tab" onclick="showPanel('preview', this)">
+      <i class="ti ti-eye"></i> Preview
+    </button>
+    <button class="tab" onclick="showPanel('settings', this)">
+      <i class="ti ti-settings"></i> Settings
+    </button>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="panel active" id="panel-dashboard">
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Total Posts</div>
+      <div class="metric-value" id="m-posts">3</div>
+      <div class="metric-sub">blog articles</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Published</div>
+      <div class="metric-value" id="m-published">2</div>
+      <div class="metric-sub">live posts</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Affiliate Links</div>
+      <div class="metric-value" id="m-links">7</div>
+      <div class="metric-sub">across all posts</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Tracking ID</div>
+      <div class="metric-value" style="font-size:15px; padding-top:5px;" id="m-tag">—</div>
+      <div class="metric-sub">Amazon Associates</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <strong>Reddit tip:</strong> Never paste Amazon affiliate links directly on Reddit — they get auto-removed and your account flagged. Instead, share your <strong>blog post URL</strong> from your own domain. Readers land on your review, click through to Amazon from there. Looks natural, builds trust, converts better.
+  </div>
+
+  <div class="section-title">Recent Posts</div>
+  <div class="post-list" id="dashboard-posts"></div>
+</div>
+
+<!-- ===== EDITOR ===== -->
+<div class="panel" id="panel-editor">
+  <div class="editor-layout">
+    <div class="editor-main">
+      <div class="editor-toolbar">
+        <button class="tb-btn" onclick="fmt('bold')" title="Bold"><b>B</b></button>
+        <button class="tb-btn" onclick="fmt('italic')" title="Italic"><i>I</i></button>
+        <button class="tb-btn" onclick="fmt('underline')" title="Underline"><u>U</u></button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" onclick="insertText('\n\n## ')">H2</button>
+        <button class="tb-btn" onclick="insertText('\n\n### ')">H3</button>
+        <button class="tb-btn" onclick="insertList()">• List</button>
+        <button class="tb-btn" onclick="insertPros()">✓ Pros/Cons</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" onclick="insertRating()">★ Rating</button>
+        <button class="tb-btn" onclick="insertSnippet('comparison')">⊞ Table</button>
+        <button class="tb-btn" onclick="insertSnippet('faq')">? FAQ</button>
+        <button class="tb-btn" onclick="insertSnippet('verdict')">✔ Verdict</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn amazon-btn" onclick="openAffModal()">
+          <i class="ti ti-link"></i> Amazon Link
+        </button>
+      </div>
+      <input id="post-title-input" placeholder="Post title — e.g. Best Noise Cancelling Headphones 2025" />
+      <textarea id="editor-body" placeholder="Write your review here...
+
+Tips for a great affiliate review post:
+• Start with who this product is for
+• Include key specs and real-world performance
+• List honest pros and cons
+• Compare with 1-2 alternatives
+• End with a clear recommendation
+
+Use the toolbar above to insert Amazon affiliate links, comparison tables, ratings, and more."></textarea>
+    </div>
+
+    <div class="editor-sidebar">
+      <div class="sidebar-card">
+        <h3>Post Settings</h3>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="post-cat">
+            <option>Electronics</option>
+            <option>Home &amp; Kitchen</option>
+            <option>Health &amp; Fitness</option>
+            <option>Books</option>
+            <option>Beauty &amp; Personal Care</option>
+            <option>Toys &amp; Games</option>
+            <option>Sports &amp; Outdoors</option>
+            <option>Tools &amp; Home Improvement</option>
+            <option>Pet Supplies</option>
+            <option>Baby Products</option>
+            <option>Clothing &amp; Fashion</option>
+            <option>Office Products</option>
+            <option>Automotive</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Product Rating (1–5)</label>
+          <input type="number" id="post-rating" min="1" max="5" step="0.5" value="4.5" />
+        </div>
+        <div class="form-group">
+          <label>Price Range</label>
+          <input type="text" id="post-price" placeholder="e.g. $49 – $89" />
+        </div>
+        <div class="form-group">
+          <label>SEO Meta Description</label>
+          <textarea id="post-seo" rows="3" placeholder="One sentence for search engines and social previews..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Featured Image URL (optional)</label>
+          <input type="text" id="post-img" placeholder="https://..." />
+        </div>
+        <button class="btn-primary" onclick="savePost('published')">
+          <i class="ti ti-world-upload"></i> Publish Post
+        </button>
+        <button class="btn-secondary" onclick="savePost('draft')">
+          <i class="ti ti-device-floppy"></i> Save as Draft
+        </button>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Quick Snippets</h3>
+        <button class="btn-secondary" style="margin-top:0; margin-bottom:6px" onclick="insertSnippet('comparison')">
+          <i class="ti ti-table"></i> Comparison Table
+        </button>
+        <button class="btn-secondary" style="margin-top:0; margin-bottom:6px" onclick="insertSnippet('faq')">
+          <i class="ti ti-help-circle"></i> FAQ Block
+        </button>
+        <button class="btn-secondary" style="margin-top:0; margin-bottom:6px" onclick="insertSnippet('verdict')">
+          <i class="ti ti-check"></i> Verdict Section
+        </button>
+        <button class="btn-secondary" style="margin-top:0" onclick="insertSnippet('intro')">
+          <i class="ti ti-pencil"></i> Intro Template
+        </button>
+      </div>
+
+      <div class="sidebar-card" style="background: var(--accent-light); border-color: rgba(224,123,57,0.25);">
+        <h3 style="color: var(--accent);">Affiliate Checklist</h3>
+        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.8; font-family: sans-serif;">
+          <div>☑ Add tracking ID in Settings</div>
+          <div>☑ Include affiliate disclosure</div>
+          <div>☑ Link to product, not category</div>
+          <div>☑ Use descriptive anchor text</div>
+          <div>☑ Add nofollow to affiliate links</div>
+          <div>☑ Share blog URL, not Amazon URL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POSTS LIST ===== -->
+<div class="panel" id="panel-posts">
+  <div class="section-title">All Posts</div>
+  <div class="post-list" id="all-posts-list"></div>
+</div>
+
+<!-- ===== PREVIEW ===== -->
+<div class="panel" id="panel-preview">
+  <div class="preview-wrap">
+    <div class="tip-box" style="margin-bottom: 1.25rem;">
+      <strong>Share this:</strong> Copy your blog post URL (e.g. <code style="font-size:11px; background:rgba(0,0,0,0.08); padding:1px 5px; border-radius:4px;">yourdomain.com/post-title</code>) and share that on Reddit — not the Amazon link. This is how you avoid bans.
+    </div>
+    <div class="preview-post" id="preview-content">
+      <p style="color: var(--text-tertiary); font-size:14px; font-family:sans-serif;">Write a post in the editor and come back here to see your live preview.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="panel" id="panel-settings">
+  <div class="settings-grid">
+    <div class="settings-section">
+      <h3>Amazon Associates</h3>
+      <div class="form-group">
+        <label>Your Tracking ID (tag)</label>
+        <input type="text" id="s-tag" placeholder="yourname-20" oninput="updateLinkPreview()" />
+      </div>
+      <div class="form-group">
+        <label>Amazon Store / Country</label>
+        <select id="s-store" onchange="updateLinkPreview()">
+          <option value="amazon.com">amazon.com — United States</option>
+          <option value="amazon.co.uk">amazon.co.uk — United Kingdom</option>
+          <option value="amazon.ca">amazon.ca — Canada</option>
+          <option value="amazon.com.au">amazon.com.au — Australia</option>
+          <option value="amazon.de">amazon.de — Germany</option>
+          <option value="amazon.fr">amazon.fr — France</option>
+          <option value="amazon.in">amazon.in — India</option>
+          <option value="amazon.co.jp">amazon.co.jp — Japan</option>
+          <option value="amazon.it">amazon.it — Italy</option>
+          <option value="amazon.es">amazon.es — Spain</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Generated Link Preview</label>
+        <div class="affiliate-preview" id="link-preview-settings">
+          https://www.amazon.com/dp/<span class="hl">ASIN</span>?tag=<span class="hl" id="preview-tag-settings">yourname-20</span>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <div class="settings-section">
+      <h3>Blog Settings</h3>
+      <div class="form-group">
+        <label>Blog / Site Name</label>
+        <input type="text" id="s-blogname" placeholder="e.g. TechReviewHub" />
+      </div>
+      <div class="form-group">
+        <label>Your Domain (without https://)</label>
+        <input type="text" id="s-domain" placeholder="e.g. techreviewhub.com" />
+      </div>
+      <div class="form-group">
+        <label>Author Name</label>
+        <input type="text" id="s-author" placeholder="Your name or pen name" />
+      </div>
+      <div class="form-group">
+        <label>Disclosure Text</label>
+        <textarea id="s-disclosure" rows="3" placeholder="This post contains Amazon affiliate links. If you buy through our links, we earn a small commission at no extra cost to you."></textarea>
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <div class="settings-section" style="grid-column: 1 / -1;">
+      <h3>Reddit &amp; Social Strategy</h3>
+      <div class="strategy-grid">
+        <div class="strategy-card">
+          <div class="stitle">✅ What works on Reddit</div>
+          <p>Share your blog post URL, not the Amazon link. Build karma in subreddits first by genuinely helping people. Wait a few days before posting. Engage with comments. Answer questions with your review as a helpful resource — not a sales pitch.</p>
+        </div>
+        <div class="strategy-card">
+          <div class="stitle">❌ What gets you banned</div>
+          <p>Posting raw Amazon affiliate links (they're auto-detected). New accounts with no history posting promotional content. Posting the same link to multiple subreddits. Ignoring comments. Copy-pasting the same text across posts. Using link shorteners that hide affiliate tracking.</p>
+        </div>
+        <div class="strategy-card">
+          <div class="stitle">🔗 Safe link chain</div>
+          <p>Reddit post → Your blog URL → Your review page → "Check on Amazon" button → Amazon with your tag. This multi-step approach looks organic, gives readers value, and is very hard for Reddit's spam filters to flag.</p>
+        </div>
+        <div class="strategy-card">
+          <div class="stitle">📋 Good subreddits to target</div>
+          <p>r/BuyItForLife, r/Frugal, r/deals, r/DIY, r/homeimprovement, category-specific subs like r/audiophile, r/running, r/Cooking. Always read the subreddit rules before posting — many allow helpful links in context.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AFFILIATE LINK MODAL ===== -->
+<div class="modal-overlay" id="aff-modal">
+  <div class="modal">
+    <h2>Insert Amazon Affiliate Link</h2>
+    <p class="modal-sub">Paste the Amazon product URL or just the ASIN — your tracking tag is added automatically.</p>
+    <div class="form-group">
+      <label>Amazon Product URL or ASIN</label>
+      <input type="text" id="aff-url-input" placeholder="https://amazon.com/dp/B08N5WRWNW  or just  B08N5WRWNW" oninput="updateAffPreview()" />
+    </div>
+    <div class="form-group">
+      <label>Link Text (what readers see)</label>
+      <input type="text" id="aff-text-input" value="Check Price on Amazon" />
+    </div>
+    <div class="form-group">
+      <label>Generated Affiliate Link</label>
+      <div class="affiliate-preview" id="aff-result-preview">Your affiliate link will appear here once you enter a URL or ASIN</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAffModal()">Cancel</button>
+      <button class="btn-primary" onclick="insertAffLink()">
+        <i class="ti ti-link"></i> Insert into Post
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== STATE =====
+  let posts = [
+    {
+      id: 1,
+      title: "Sony WH-1000XM5 Review: Best ANC Headphones of 2025?",
+      status: "published",
+      category: "Electronics",
+      rating: 4.5,
+      price: "$279–$349",
+      body: "If you're looking for the best noise-cancelling headphones money can buy, the Sony WH-1000XM5 is the name that keeps coming up — and for good reason.\n\n## Who Are These For?\nAnyone who commutes, works in open offices, or travels frequently. The ANC is class-leading and the sound quality is genuinely excellent for a wireless headphone.\n\n## Pros and Cons\n✓ Pro: Industry-leading noise cancellation\n✓ Pro: 30-hour battery life\n✓ Pro: Comfortable for long sessions\n✓ Pro: Excellent call quality\n✗ Con: Expensive at full price\n✗ Con: Can't fold flat (less portable than XM4)\n✗ Con: Touch controls take getting used to\n\n## Sound Quality\nThe WH-1000XM5 uses a new 30mm driver and the sound is warm and detailed. Bass is punchy without being overwhelming, mids are clear, and highs are crisp without fatigue.\n\n[Amazon Link: Check Current Price]\nhttps://www.amazon.com/dp/B09XS7JWHH?tag=yourtag-20\n\n★★★★½ — 4.5 out of 5\n\n## Final Verdict\nAt $300–350, these are expensive. But if audio and peace-and-quiet matter to you, they're the best headphones at this price point right now.",
+      date: "May 3, 2025",
+      emoji: "🎧",
+      links: 1,
+      seo: "An in-depth review of the Sony WH-1000XM5 noise-cancelling headphones — performance, sound quality, and whether they're worth the price.",
+      img: ""
+    },
+    {
+      id: 2,
+      title: "Top 5 Air Fryers Under $100 (2025 Tested & Ranked)",
+      status: "published",
+      category: "Home & Kitchen",
+      rating: 4.0,
+      price: "$49–$99",
+      body: "I bought and tested five budget air fryers over six weeks to find the best value for under $100. Here's what I found.\n\n## The Contenders\n1. Cosori Pro II — Best overall\n2. Ninja AF101 — Most reliable\n3. Instant Vortex Plus — Best features\n4. Chefman TurboFry — Best budget pick\n5. GoWISE USA 5.8 Qt — Largest capacity\n\n## Winner: Cosori Pro II\n✓ Even cooking, intuitive app, great build quality\n✓ 5.8 quart capacity fits a whole chicken\n✗ App required for some features\n\n[Amazon Link: Buy Cosori Pro II]\nhttps://www.amazon.com/dp/B08P3XLZPF?tag=yourtag-20\n\n★★★★ — 4 out of 5",
+      date: "Apr 28, 2025",
+      emoji: "🍳",
+      links: 5,
+      seo: "The five best air fryers under $100 in 2025, tested and ranked by real-world cooking performance.",
+      img: ""
+    },
+    {
+      id: 3,
+      title: "Kindle Paperwhite vs Kobo Libra H2O: Which Should You Buy?",
+      status: "draft",
+      category: "Electronics",
+      rating: 4.5,
+      price: "$139–$179",
+      body: "Two of the best e-readers in 2025 go head to head. Which one deserves your money?\n\nThis draft is in progress...",
+      date: "Apr 20, 2025",
+      emoji: "📚",
+      links: 0,
+      seo: "",
+      img: ""
+    }
+  ];
+
+  let settings = {
+    tag: "",
+    store: "amazon.com",
+    blogname: "",
+    domain: "",
+    author: "",
+    disclosure: "This post contains Amazon affiliate links. If you purchase through our links, we may earn a small commission at no extra cost to you. This does not affect our editorial opinions."
+  };
+
+  let nextId = 4;
+  let editingId = null;
+
+  // ===== TOAST =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ===== PANELS =====
+  function showPanel(name, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'posts') renderAllPosts();
+    if (name === 'preview') renderPreview();
+    if (name === 'settings') loadSettings();
+  }
+
+  // ===== DASHBOARD =====
+  function renderDashboard() {
+    const pub = posts.filter(p => p.status === 'published').length;
+    document.getElementById('m-posts').textContent = posts.length;
+    document.getElementById('m-published').textContent = pub;
+    document.getElementById('m-links').textContent = posts.reduce((a, p) => a + (p.links || 0), 0);
+    document.getElementById('m-tag').textContent = settings.tag || '—';
+    document.getElementById('dashboard-posts').innerHTML =
+      posts.slice(0, 6).map(p => postItemHTML(p)).join('');
+  }
+
+  // ===== POST ITEM HTML =====
+  function postItemHTML(p) {
+    return `<div class="post-item">
+      <div class="post-thumb">${p.emoji || '📝'}</div>
+      <div class="post-info">
+        <div class="post-title">${escapeHTML(p.title)}</div>
+        <div class="post-meta">
+          <span>${p.date || '—'}</span>
+          <span>${p.category || ''}</span>
+          <span class="badge ${p.status === 'published' ? 'badge-published' : 'badge-draft'}">${p.status}</span>
+          ${p.links ? `<span class="badge badge-amazon">${p.links} link${p.links > 1 ? 's' : ''}</span>` : ''}
+          ${p.rating ? `<span style="color: var(--accent); font-size:12px;">★ ${p.rating}</span>` : ''}
+        </div>
+      </div>
+      <div class="post-actions">
+        <button class="icon-btn" title="Edit post" onclick="editPost(${p.id})">
+          <i class="ti ti-edit" aria-hidden="true"></i>
+        </button>
+        <button class="icon-btn" title="Copy blog URL" onclick="copyBlogURL(${p.id})">
+          <i class="ti ti-link" aria-hidden="true"></i>
+        </button>
+        <button class="icon-btn" title="Delete post" onclick="deletePost(${p.id})">
+          <i class="ti ti-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>`;
+  }
+
+  // ===== RENDER POSTS =====
+  function renderAllPosts() {
+    const container = document.getElementById('all-posts-list');
+    if (posts.length === 0) {
+      container.innerHTML = '<p style="color: var(--text-tertiary); font-size:14px; font-family:sans-serif; padding: 1rem 0;">No posts yet. Go to Write to create your first post.</p>';
+      return;
+    }
+    container.innerHTML = posts.map(p => postItemHTML(p)).join('');
+  }
+
+  // ===== EDIT POST =====
+  function editPost(id) {
+    const p = posts.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('post-title-input').value = p.title;
+    document.getElementById('editor-body').value = p.body;
+    document.getElementById('post-rating').value = p.rating || 4.5;
+    document.getElementById('post-price').value = p.price || '';
+    document.getElementById('post-seo').value = p.seo || '';
+    document.getElementById('post-img').value = p.img || '';
+    // set category
+    const catSel = document.getElementById('post-cat');
+    for (let i = 0; i < catSel.options.length; i++) {
+      if (catSel.options[i].value === p.category) { catSel.selectedIndex = i; break; }
+    }
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    document.getElementById('panel-editor').classList.add('active');
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    showToast('Editing: ' + p.title);
+  }
+
+  // ===== DELETE POST =====
+  function deletePost(id) {
+    if (!confirm('Delete this post?')) return;
+    posts = posts.filter(p => p.id !== id);
+    renderDashboard();
+    renderAllPosts();
+    showToast('Post deleted.');
+  }
+
+  // ===== COPY BLOG URL =====
+  function copyBlogURL(id) {
+    const p = posts.find(x => x.id === id);
+    const domain = settings.domain || 'yourblog.com';
+    const slug = (p.title || 'post')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-');
+    const url = 'https://' + domain + '/' + slug;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => showToast('Blog URL copied: ' + url));
+    } else {
+      prompt('Copy this URL to share on Reddit:', url);
+    }
+  }
+
+  // ===== SAVE POST =====
+  function savePost(status) {
+    const title = document.getElementById('post-title-input').value.trim();
+    if (!title) { showToast('Please add a title first.'); return; }
+
+    const body = document.getElementById('editor-body').value;
+    const linkCount = (body.match(/amazon\.com/gi) || []).length +
+                      (body.match(/\[Amazon Link:/gi) || []).length;
+
+    const postData = {
+      title,
+      status,
+      category: document.getElementById('post-cat').value,
+      rating: parseFloat(document.getElementById('post-rating').value) || 4.5,
+      price: document.getElementById('post-price').value,
+      body,
+      seo: document.getElementById('post-seo').value,
+      img: document.getElementById('post-img').value,
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      emoji: getCatEmoji(document.getElementById('post-cat').value),
+      links: linkCount
+    };
+
+    if (editingId) {
+      const idx = posts.findIndex(p => p.id === editingId);
+      if (idx !== -1) { posts[idx] = { id: editingId, ...postData }; }
+      editingId = null;
+      showToast('Post updated!');
+    } else {
+      posts.unshift({ id: nextId++, ...postData });
+      showToast(status === 'published' ? 'Post published!' : 'Draft saved!');
+    }
+    renderDashboard();
+  }
+
+  // ===== CATEGORY EMOJI =====
+  function getCatEmoji(cat) {
+    const map = {
+      'Electronics': '💻',
+      'Home & Kitchen': '🍳',
+      'Health & Fitness': '💪',
+      'Books': '📚',
+      'Beauty & Personal Care': '💄',
+      'Toys & Games': '🧸',
+      'Sports & Outdoors': '⚽',
+      'Tools & Home Improvement': '🔧',
+      'Pet Supplies': '🐾',
+      'Baby Products': '🍼',
+      'Clothing & Fashion': '👗',
+      'Office Products': '🖊️',
+      'Automotive': '🚗'
+    };
+    return map[cat] || '📝';
+  }
+
+  // ===== PREVIEW =====
+  function renderPreview() {
+    const title = document.getElementById('post-title-input').value || 'Untitled Post';
+    const body = document.getElementById('editor-body').value || 'No content yet.';
+    const rating = parseFloat(document.getElementById('post-rating').value) || 4.5;
+    const full = Math.floor(rating);
+    const half = rating % 1 >= 0.5 ? 1 : 0;
+    const empty = 5 - full - half;
+    const stars = '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
+    const author = settings.author || 'ReviewNest';
+    const blogname = settings.blogname || 'ReviewNest';
+    const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const disclosure = settings.disclosure || 'This post contains Amazon affiliate links.';
+    const price = document.getElementById('post-price').value;
+    const category = document.getElementById('post-cat').value;
+    const seo = document.getElementById('post-seo').value;
+    const img = document.getElementById('post-img').value;
+
+    const bodyHTML = escapeHTML(body)
+      .replace(/\[Amazon Link: ([^\]]+)\]/g, (_, txt) =>
+        `<a class="buy-btn" href="#">🛒 ${txt}</a>`)
+      .replace(/https?:\/\/[^\s\n]+/g, url =>
+        url.includes('amazon') ? '' : `<a href="#" style="color: var(--accent);">${url}</a>`);
+
+    document.getElementById('preview-content').innerHTML = `
+      ${img ? `<img src="${escapeAttr(img)}" alt="${escapeAttr(title)}" style="width:100%; border-radius: var(--radius-lg); margin-bottom: 1.5rem; max-height: 320px; object-fit: cover;" onerror="this.style.display='none'" />` : ''}
+      <div style="font-size:12px; color: var(--accent); font-family: sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">${escapeHTML(category)}</div>
+      <h1>${escapeHTML(title)}</h1>
+      <div class="preview-meta">
+        <span>By ${escapeHTML(author)} · ${escapeHTML(blogname)}</span>
+        <span>${date}</span>
+        <span class="rating-stars">${stars}</span>
+        <span style="font-size:12px;">${rating}/5</span>
+        ${price ? `<span style="font-weight:600; color: var(--accent);">${escapeHTML(price)}</span>` : ''}
+      </div>
+      ${seo ? `<p style="font-size:14px; color: var(--text-secondary); margin-bottom: 1.5rem; font-style: italic; font-family: sans-serif; line-height:1.6;">${escapeHTML(seo)}</p>` : ''}
+      <div class="preview-body">${bodyHTML}</div>
+      <div class="disclosure">${escapeHTML(disclosure)}</div>
+    `;
+  }
+
+  // ===== SETTINGS =====
+  function loadSettings() {
+    document.getElementById('s-tag').value = settings.tag;
+    document.getElementById('s-store').value = settings.store;
+    document.getElementById('s-blogname').value = settings.blogname;
+    document.getElementById('s-domain').value = settings.domain;
+    document.getElementById('s-author').value = settings.author;
+    document.getElementById('s-disclosure').value = settings.disclosure;
+    updateLinkPreview();
+  }
+
+  function saveSettings() {
+    settings.tag = document.getElementById('s-tag').value.trim();
+    settings.store = document.getElementById('s-store').value;
+    settings.blogname = document.getElementById('s-blogname').value.trim();
+    settings.domain = document.getElementById('s-domain').value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    settings.author = document.getElementById('s-author').value.trim();
+    settings.disclosure = document.getElementById('s-disclosure').value.trim();
+    updateLinkPreview();
+    renderDashboard();
+    showToast('Settings saved!');
+  }
+
+  function updateLinkPreview() {
+    const tag = document.getElementById('s-tag') ? document.getElementById('s-tag').value.trim() || 'yourname-20' : settings.tag || 'yourname-20';
+    const store = document.getElementById('s-store') ? document.getElementById('s-store').value : settings.store;
+    const el = document.getElementById('preview-tag-settings');
+    const previewEl = document.getElementById('link-preview-settings');
+    if (el) el.textContent = tag;
+    if (previewEl) previewEl.innerHTML = `https://www.${store}/dp/<span class="hl">ASIN</span>?tag=<span class="hl">${tag}</span>`;
+  }
+
+  // ===== AFFILIATE MODAL =====
+  function openAffModal() {
+    document.getElementById('aff-modal').classList.add('open');
+    document.getElementById('aff-url-input').focus();
+  }
+
+  function closeAffModal() {
+    document.getElementById('aff-modal').classList.remove('open');
+  }
+
+  function buildAffURL(raw) {
+    const tag = settings.tag || 'yourname-20';
+    const store = settings.store || 'amazon.com';
+    const asinMatch = raw.match(/\/dp\/([A-Z0-9]{10})/i) ||
+                      raw.match(/\/gp\/product\/([A-Z0-9]{10})/i) ||
+                      raw.match(/^([A-Z0-9]{10})$/i);
+    if (asinMatch) {
+      return `https://www.${store}/dp/${asinMatch[1].toUpperCase()}?tag=${tag}`;
+    }
+    if (raw.startsWith('http')) {
+      const sep = raw.includes('?') ? '&' : '?';
+      // Remove existing tag param
+      const cleaned = raw.replace(/[&?]tag=[^&]+/, '');
+      return cleaned + sep + `tag=${tag}`;
+    }
+    return null;
+  }
+
+  function updateAffPreview() {
+    const raw = document.getElementById('aff-url-input').value.trim();
+    const tag = settings.tag || 'yourname-20';
+    const store = settings.store || 'amazon.com';
+    const el = document.getElementById('aff-result-preview');
+    if (!raw) { el.textContent = 'Your affiliate link will appear here'; return; }
+    const url = buildAffURL(raw);
+    if (url) {
+      const display = url.replace(tag, `<span class="hl">${tag}</span>`);
+      el.innerHTML = display;
+    } else {
+      el.innerHTML = `<span style="color: #c0392b;">Could not parse URL. Try pasting the full Amazon product URL.</span>`;
+    }
+  }
+
+  function insertAffLink() {
+    const raw = document.getElementById('aff-url-input').value.trim();
+    const text = document.getElementById('aff-text-input').value.trim() || 'Check Price on Amazon';
+    if (!raw) { showToast('Please enter a URL or ASIN'); return; }
+    const url = buildAffURL(raw);
+    if (!url) { showToast('Could not parse URL. Paste the full Amazon product URL.'); return; }
+
+    const ta = document.getElementById('editor-body');
+    const insert = `\n\n[Amazon Link: ${text}]\n${url}\n`;
+    const pos = ta.selectionStart || ta.value.length;
+    ta.value = ta.value.substring(0, pos) + insert + ta.value.substring(pos);
+    closeAffModal();
+    document.getElementById('aff-url-input').value = '';
+    document.getElementById('aff-result-preview').textContent = 'Your affiliate link will appear here';
+    showToast('Affiliate link inserted!');
+  }
+
+  // ===== FORMATTING =====
+  function fmt(cmd) {
+    const ta = document.getElementById('editor-body');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const sel = ta.value.substring(start, end);
+    const wrap = { bold: '**', italic: '_', underline: '__' }[cmd];
+    if (!wrap) return;
+    ta.value = ta.value.substring(0, start) + wrap + sel + wrap + ta.value.substring(end);
+    ta.setSelectionRange(start + wrap.length, end + wrap.length);
+    ta.focus();
+  }
+
+  function insertText(txt) {
+    const ta = document.getElementById('editor-body');
+    const pos = ta.selectionStart || ta.value.length;
+    ta.value = ta.value.substring(0, pos) + txt + ta.value.substring(pos);
+    ta.focus();
+  }
+
+  function insertList() {
+    insertText('\n\n• Item one\n• Item two\n• Item three\n');
+  }
+
+  function insertPros() {
+    insertText('\n\n✓ Pro: \n✓ Pro: \n✓ Pro: \n✗ Con: \n✗ Con: \n');
+  }
+
+  function insertRating() {
+    const r = document.getElementById('post-rating').value || '4.5';
+    const full = Math.floor(parseFloat(r));
+    const half = parseFloat(r) % 1 >= 0.5;
+    const stars = '★'.repeat(full) + (half ? '½' : '');
+    insertText(`\n\n${stars} — ${r} out of 5\n`);
+  }
+
+  function insertSnippet(type) {
+    const snippets = {
+      comparison: `\n\n## How It Compares\n\nFeature | This Product | Alternative A | Alternative B\n--- | --- | --- | ---\nPrice | $XX | $XX | $XX\nBattery | XX hrs | XX hrs | XX hrs\nRating | ★★★★½ | ★★★★ | ★★★\nBest for | Daily use | Budget buyers | Audiophiles\n\n`,
+      faq: `\n\n## Frequently Asked Questions\n\n**Is it worth the price?**\nYes, especially if you value...\n\n**Does it work with [platform/device]?**\nYes, it's compatible with...\n\n**What's the return policy?**\nAmazon's standard 30-day return policy applies.\n\n**How long does shipping take?**\nPrime members get free 2-day shipping.\n\n`,
+      verdict: `\n\n## Final Verdict\n\nAfter extensive testing, I highly recommend this product for anyone who needs...\n\nThe pros clearly outweigh the cons, making it excellent value at this price point. It's particularly great for...\n\nIf budget is tight, consider the alternative listed above. But if you can stretch to this one, you won't regret it.\n\n`,
+      intro: `\n\nLooking for the best [product type] in 2025? I've spent [X weeks] testing [number] different options so you don't have to.\n\nIn this review, I'll cover:\n• Performance and real-world results\n• Build quality and durability\n• Value for money\n• How it compares to alternatives\n• My honest recommendation\n\nLet's dive in.\n\n`
+    };
+    insertText(snippets[type] || '');
+  }
+
+  // ===== UTILS =====
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escapeAttr(str) {
+    return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // ===== EVENT LISTENERS =====
+  document.getElementById('aff-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeAffModal();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeAffModal();
+  });
+
+  // ===== INIT =====
+  renderDashboard();
+</script>
+</body>
+</html>
